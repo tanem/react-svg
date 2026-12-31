@@ -1,25 +1,23 @@
 import './style.css'
 
-import { useState } from 'react'
+import { useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ReactSVG } from 'react-svg'
 
 const C = () => {
-  const [animate, setAnimate] = useState(false)
+  const svgRef = useRef(null)
 
   return (
     <>
       <ReactSVG
         afterInjection={(svg) => {
-          if (animate) {
-            svg.classList.add('is-clicked')
-          }
+          svgRef.current = svg
         }}
         src="svg.svg"
       />
       <button
         onClick={() => {
-          setAnimate(true)
+          svgRef.current?.classList.add('is-clicked')
         }}
       >
         Animate
