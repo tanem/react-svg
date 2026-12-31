@@ -19,6 +19,7 @@
   "exclude": ["coverage", "dist", "node_modules"],
   "include": [
     "config/jest/setupJest.ts",
+    "playwright.config.ts",
     "scripts",
     "src",
     "test",
