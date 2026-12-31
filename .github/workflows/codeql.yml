@@ -1,0 +1,49 @@
+name: CodeQL
+
+# Replaces CodeQL default setup, which never scans pull requests from forks.
+# The master ruleset requires a CodeQL result, so without this workflow an
+# outside contribution cannot merge without a workaround. Default setup must
+# stay disabled: GitHub rejects uploads from this workflow while it is enabled.
+
+on:
+  push:
+    branches: [master, 'v*']
+  # Never change this to pull_request_target: it would hand a write token to a
+  # job that checks out a fork's code, and it is not needed. GitHub accepts
+  # code scanning uploads from a fork's read-only token on pull_request.
+  pull_request:
+    branches: [master, 'v*']
+  schedule:
+    - cron: '30 10 * * 5' # Every Friday at 10:30 AM UTC
+
+# Only a superseded pull request run is cancelled. Runs for branches can share
+# a commit, and each branch needs its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: '/language:${{ matrix.language }}'
