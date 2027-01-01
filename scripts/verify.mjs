@@ -82,10 +82,18 @@ const prepareExample = async (name, workDir, tarball) => {
     quiet: true,
   }
   // Every example gets its own install rather than a shared, hoisted one, which
-  // would hide a dependency that an example uses but does not declare.
+  // would hide a dependency that an example uses but does not declare. npm
+  // doesn't read the root .npmrc from here, so the minimum release age has to be
+  // passed explicitly. Keep it in step with .npmrc.
   await run(
     'npm',
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund'],
+    [
+      'install',
+      '--ignore-scripts',
+      '--min-release-age=3',
+      '--no-audit',
+      '--no-fund',
+    ],
     options,
   )
   await run('npm', ['run', 'build'], options)
