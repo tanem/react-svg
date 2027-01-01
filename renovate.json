@@ -1,53 +1,13 @@
 {
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>tanem/renovate-config",
+    "github>tanem/renovate-config:library"
+  ],
   "constraints": {
     "npm": "> 8.0.0"
   },
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
-  "extends": [
-    "config:js-lib",
-    ":rebaseStalePrs",
-    ":automergeAll",
-    ":label(internal)",
-    ":dependencyDashboard",
-    ":enableVulnerabilityAlerts",
-    "helpers:pinGitHubActionDigests"
-  ],
-  "ignorePaths": [
-    "**/node_modules/**",
-    "**/test/**",
-    "**/examples/**"
-  ],
-  "lockFileMaintenance": {
-    "description": "Renovate can't check the age of a full refresh, so a value here leaves the PR pending forever. npm enforces min-release-age from .npmrc instead.",
-    "enabled": true,
-    "minimumReleaseAge": null
-  },
-  "minimumReleaseAge": "3 days",
-  "osvVulnerabilityAlerts": true,
   "packageRules": [
-    {
-      "description": "Runtime dependencies reach consumers, so they are not internal. A patch or minor bump forwards an upstream fix, which is a bug fix from a consumer's point of view.",
-      "labels": [
-        "bug"
-      ],
-      "matchDepTypes": [
-        "dependencies"
-      ],
-      "rangeStrategy": "bump"
-    },
-    {
-      "automerge": false,
-      "description": "A major bump of a runtime dependency can change what consumers get: @tanem/svg-injector v11 dropped IE support and forced react-svg v17. Default to breaking and review by hand; relabel if it turns out not to be.",
-      "labels": [
-        "breaking"
-      ],
-      "matchDepTypes": [
-        "dependencies"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ]
-    },
     {
       "matchPackageNames": [
         "nock"
@@ -90,10 +50,5 @@
         "@types/react-dom"
       ]
     }
-  ],
-  "semanticCommits": "disabled",
-  "toolSettings": {
-    "description": "Let security updates past min-release-age in .npmrc, which would otherwise block a fix less than three days old.",
-    "minimumReleaseAgeExcludeSecurityUpdates": true
-  }
+  ]
 }
