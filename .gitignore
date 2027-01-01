@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+.playwright-cli
 .vscode
 build
 coverage
