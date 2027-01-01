@@ -9,21 +9,57 @@ on:
     - cron: '0 9 * * 1' # Every Monday at 9:00 AM UTC
   workflow_dispatch:
 
-permissions:
-  contents: write
-  id-token: write
-  pull-requests: read
+# Nothing is granted to a job that has not asked for it.
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}
 
 jobs:
-  release:
+  # Installs, tests and builds. This runs every development dependency, so it
+  # gets no write access, no deploy key and no right to publish.
+  build:
     runs-on: ubuntu-latest
     # The cron only ever fires on the default branch, but a manual dispatch can
     # target any branch. Without this guard, dispatching against a version
-    # branch would bump, tag and publish that branch to npm as latest.
+    # branch would bump, tag and publish that branch to npm as latest. The
+    # release job needs this one, so it is skipped too.
     if: github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - run: npm ci
+
+      # Load-bearing: the tests gate the release, and this leaves the build
+      # that gets published in dist/.
+      - run: npm test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built
+          path: dist
+          if-no-files-found: error
+          # A rerun of the whole workflow builds again, under the same name.
+          overwrite: true
+
+  # Commits, tags, releases and publishes. Keep installs, builds, package
+  # scripts and cache restores out of this job: it holds the credentials.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      pull-requests: read
 
     steps:
       # Load-bearing: release-action pushes the release commit and tag with the
@@ -32,17 +68,15 @@ jobs:
       # the workflow token's push would be rejected.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Outside the checkout, or release-action refuses it.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version-file: '.nvmrc'
+          name: built
+          path: ${{ runner.temp }}/built
 
-      # Load-bearing: this package has no prepublishOnly, so the dist/ that gets
-      # published is the one `npm test` builds, and the tests gate the release.
-      - run: npm ci
-
-      - run: npm test
-
-      - uses: tanem/release-action@4a172655e915c339cd7eac9722c26bfb071f1d1a # v0.1.6
+      - uses: tanem/release-action@b518b92b0fac48ed2366f4da9ed2dafb73b54fe1 # v0.2.0
+        with:
+          built: dist
+          built-from: ${{ runner.temp }}/built

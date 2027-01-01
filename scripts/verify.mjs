@@ -5,8 +5,8 @@
 //   npm run verify -- loading ssr           only these
 //   npm run verify -- --serve basic-usage   serve one to look at, until Ctrl-C
 //
-// Kept out of `npm test`, which release.yml runs with publishing credentials:
-// the examples have no lock files, so this installs and runs unpinned
+// Kept out of `npm test`, because release.yml publishes the dist/ it leaves
+// behind: the examples have no lock files, so this installs and runs unpinned
 // third-party code.
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
