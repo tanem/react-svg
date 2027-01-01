@@ -6,3 +6,4 @@ coverage
 dist
 examples/*/package-lock.json
 node_modules
+verify-results

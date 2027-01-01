@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/coverage/',
       '**/dist/',
       '**/node_modules/',
+      'verify-results/',
       // Git-excluded scratch area, outside every tsconfig and this project's
       // globals. Absent for anyone else.
       'roadmap/',
@@ -89,7 +90,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['test/manual/server.mjs'],
+    files: ['scripts/*.mjs', 'test/manual/server.mjs'],
 
     languageOptions: {
       globals: globals.node,

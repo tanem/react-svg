@@ -13,6 +13,7 @@ Rules for coding agents that the code and config don't already state. Keep it th
 ## Build & test
 
 - `npm run test:src` is the development loop. `npm test` is the full gate and takes minutes: it installs and runs every React version under `test/react/`.
+- Before opening a PR that touches `src/`, `examples/`, dependencies or the build, follow `.claude/skills/verify-react-svg/SKILL.md`, which checks the examples in a real browser.
 - `npm run size`, `test:cjs`, `test:es`, `test:dist` and the `package:*` checks read `dist/`, so they need a current `npm run build`.
 - Raising a `size-limit` budget in `package.json` is a decision, not a fix. Find what grew first, and say why in the commit message.
 - `test/manual/` is a hand-driven screen-reader harness, outside `npm test` and CI. When you change the ARIA wiring or the `loading` element's lifecycle, run it as `test/manual/README.md` describes, record the result in the PR, and update that README's recorded runs in the same commit.

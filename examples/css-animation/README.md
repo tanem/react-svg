@@ -1,5 +1,5 @@
 # ReactSVG CSS Animation Example
 
-Animates the injected SVG by adding a class in `afterInjection`, which is the first point at which the element is in the DOM and animatable.
+Keeps the element that `afterInjection` receives, which is the first point at which it is in the DOM, then animates it by adding a class when the button is clicked.
 
 `npm start`, then open <http://localhost:5173>.

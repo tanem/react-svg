@@ -3,7 +3,7 @@ const path = require('path')
 
 const app = express()
 
-const PORT = 8080
+const PORT = process.argv[2] || 8080
 
 app.use(
   '/',
