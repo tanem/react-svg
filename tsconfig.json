@@ -7,14 +7,17 @@
     "isolatedModules": true,
     "jsx": "react",
     "module": "commonjs",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    // For ts-jest: it sets an `outDir`, and TypeScript 6 then needs this.
+    "rootDir": ".",
     "skipLibCheck": true,
     "strict": true,
-    "target": "esnext"
+    "target": "esnext",
+    "types": ["jest", "node"]
   },
   "exclude": ["coverage", "dist", "node_modules"],
   "include": [

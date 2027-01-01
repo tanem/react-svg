@@ -139,7 +139,6 @@ export const ReactSVG: React.ForwardRefExoticComponent<
       // takes `loadingDelay <= 0` rather than a plain false for the reason the
       // initial state does - the default would otherwise lose a frame to a
       // re-injection.
-      /* eslint-disable @eslint-react/set-state-in-effect */
       setHasError(false)
       setIsLoading(true)
       setHasLoadingDelayElapsed(loadingDelayRef.current <= 0)
@@ -148,7 +147,6 @@ export const ReactSVG: React.ForwardRefExoticComponent<
       } else {
         hasInjectedRef.current = true
       }
-      /* eslint-enable @eslint-react/set-state-in-effect */
 
       // The two wrappers are load-bearing: don't collapse them. `reactWrapper`
       // is rendered and managed by React. `nonReactWrapper` is created and
